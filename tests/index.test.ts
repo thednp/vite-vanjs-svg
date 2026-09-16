@@ -63,8 +63,8 @@ describe("vite-plugin-vanjs-svg", () => {
     // Check if the transformed code includes VanJS imports
     expect(result?.code).toContain("import van from");
 
-    // Check if the transformed code creates a component
-    expect(result?.code).toContain("export default ({ children, ...rest })");
+    // Check if the transformed code creates a component with default empty object
+    expect(result?.code).toContain("export default ({ children, ...rest } = {})");
 
     // Check if SVG content is included
     expect(result?.code).toContain("viewBox");
@@ -89,8 +89,8 @@ describe("vite-plugin-vanjs-svg", () => {
     // Check if the transformed code includes VanJS imports
     expect(result?.code).toContain("import van from");
 
-    // Check if the transformed code creates a component
-    expect(result?.code).toContain("export default ({ children, ...rest })");
+    // Check if the transformed code creates a component with default empty object
+    expect(result?.code).toContain("export default ({ children, ...rest } = {})");
 
     // Check if SVG content is included
     expect(result?.code).toContain("viewBox");
@@ -109,6 +109,17 @@ describe("vite-plugin-vanjs-svg", () => {
     const plugin = svgVan();
     const result = await (plugin.load as Load)?.("test.svg");
     expect(result).toBeNull();
+  });
+
+  it("should support calling the component with no arguments (VanJSIcon())", () => {
+    const html = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>`;
+    const code = htmlToVanCode(html);
+    // The generated code should include the default empty object for no-args calls
+    expect(code.code).toContain("circle(");
+    expect(code.tags).toContain("svg");
+    expect(code.tags).toContain("circle");
+    // Verify the root element spreads ...props to allow overriding
+    expect(code.code).toContain("...props");
   });
 
   it("should work with attributes", () => {

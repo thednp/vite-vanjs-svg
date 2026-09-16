@@ -1,0 +1,68 @@
+# vite-vanjs-svg
+
+> Vite plugin that transforms `*.svg?van` imports into VanJS components using `@thednp/domparser`.
+
+## Details
+
+- Package: `vite-vanjs-svg` (ESM-only, `sideEffects: false`). Entry: `src/index.mjs`. Types: `src/types.d.ts`, `src/global.d.ts`.
+- Requires: `vite` >= 7, `vanjs-core` ^1.6.1, `@thednp/domparser` ^0.2.0, `@rollup/pluginutils`.
+- Generated component signature: `export default ({ children, ...rest } = {}) => {...}`. Uses `van.tags("http://www.w3.org/2000/svg")`, spreads root `...props`, strips falsy caller props via `Object.fromEntries`. Works with no args: `Icon()`.
+- Notes: SVG markup attributes are defaults, caller props override. `style` supports string values only. Resolves files from `viteConfig.publicDir` (e.g. `/public`). Default filter: `["**/*.svg?van"]`.
+
+## Install
+
+```bash
+pnpm add -D vite-vanjs-svg
+npm install -D vite-vanjs-svg
+```
+
+## Configure
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import vanSVG from 'vite-vanjs-svg'
+
+export default defineConfig({
+  plugins: [vanSVG({})],
+})
+```
+
+```ts
+// src/vite-env.d.ts
+/// <reference types="vite/client" />
+/// <reference types="vite-vanjs-svg" />
+```
+
+## Options (`VitePluginSvgVanOptions`)
+
+- `oxcOptions?: OxcOptions` — extra options for `transformWithOxc` (Vite 8+).
+- `esbuildOptions?: EsbuildTransformOptions` — deprecated, only for Vite 7 and lower (`transformWithEsbuild`).
+- `include?: FilterPattern` — default `["**/*.svg?van"]`.
+- `exclude?: FilterPattern` — default `undefined`.
+
+Vite version is detected in `buildStart` via `this.meta.viteVersion`: >= 8 uses OXC (`lang: "jsx"`), else esbuild (`loader: "jsx"`). If you change `include`, declare matching `*.svg?...` modules.
+
+## Use
+
+```ts
+import Icon from './icon.svg?van'
+
+Icon({ width: 24, height: 24, class: 'my-icon', style: 'fill: currentColor' })
+Icon() // no-args supported
+```
+
+## API
+
+- `VitePluginSvgVan(config?: VitePluginSvgVanOptions) => Plugin` — default export from `vite-vanjs-svg` / `src/index.mjs`.
+- `htmlToVanCode(input?: string) => VanJSCode` — `{ code, tags, components, attributes }`. Empty input returns `{ code: "", tags: [], components: [], attributes: {} }`; non-string throws `TypeError("input must be a string")`.
+- `DOMToVan(input, depth?) => string`, `quoteText(key) => string` — converter internals in `src/htmlToVanCode.mjs`.
+- `*.svg?van` module — default export `(props?: Partial<SVGProps>) => ReturnType<TagFunc<SVGSVGElement>>` with full `SvgSVGAttributes`, ARIA, and VanJS `State<T>` prop values.
+
+## Links
+
+- Repo: https://github.com/thednp/vite-vanjs-svg
+- README: https://github.com/thednp/vite-vanjs-svg#readme
+- Changelog: https://github.com/thednp/vite-vanjs-svg/blob/master/CHANGELOG.md
+- VanJS: https://vanjs.org
+- DOMParser: https://github.com/thednp/domparser

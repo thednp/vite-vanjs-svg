@@ -2,10 +2,6 @@ import van from "vanjs-core";
 import VanJSIcon from "../tests/fixtures/vanjs.svg?van";
 import "./app.css";
 
-type ChangeEvent<T extends EventTarget & Element = HTMLInputElement> =
-  & InputEvent
-  & { target: T };
-
 export const App = () => {
   const { div, h1, label, input } = van.tags;
   const width = van.state(128);
@@ -29,7 +25,7 @@ export const App = () => {
           value: width,
           type: "number",
           style: "margin: 0 1rem",
-          onchange: (e: ChangeEvent) => width.val = Number(e.target.value),
+          onChange: (e) => width.val = Number(e.target.value),
         }),
       ),
       VanJSIcon({
@@ -39,6 +35,7 @@ export const App = () => {
         height: "100%",
         fill: "currentColor",
       }),
+      // VanJSIcon(),
     ),
   );
 };

@@ -1,9 +1,11 @@
 {
   "name": "vite-vanjs-svg",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "description": "Vite plugin to transform SVGs into VanJS components",
   "author": "thednp",
   "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
   "homepage": "https://github.com/thednp/vite-vanjs-svg#readme",
   "keywords": [
     "vite",
@@ -31,6 +33,9 @@
     "src",
     "package.json",
     "README.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "llms.txt",
     "LICENSE"
   ],
   "scripts": {
@@ -45,18 +50,18 @@
     "check:ts": "tsc -noEmit"
   },
   "dependencies": {
-    "@rollup/pluginutils": "^5.3.0",
-    "@thednp/domparser": "^0.1.9",
-    "vanjs-core": "^1.6.0"
+    "@rollup/pluginutils": "^5.4.0",
+    "@thednp/domparser": "^0.2.0",
+    "vanjs-core": "^1.6.1"
   },
   "devDependencies": {
-    "@types/node": "^25.5.0",
-    "@vitest/browser": "^4.1.2",
-    "@vitest/coverage-istanbul": "^4.1.2",
-    "@vitest/ui": "^4.1.2",
-    "typescript": "^6.0.2",
-    "vite": "^8.0.3",
-    "vitest": "^4.1.2"
+    "@types/node": "^25.9.7",
+    "@vitest/browser": "^5.0.1",
+    "@vitest/coverage-istanbul": "^5.0.1",
+    "@vitest/ui": "^5.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1"
   },
   "packageManager": "pnpm@10.33.0"
 }
