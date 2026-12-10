@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-09
+## [0.2.1] - 2026-12-10
 
 ### Added
 
@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Republished as 0.2.1: the 0.2.0 registry entry was missing its tarball, which made 0.2.0 uninstallable.
 - Fixed invalid JavaScript generated for root elements without attributes (`{ , ...props }`).
 - Fixed invalid JavaScript generated when an attribute value or a text node contains a double quote, a backslash, a newline, a backtick or a `${` interpolation (values are now JSON escaped).
 - Fixed invalid JavaScript generated for tag names that are not valid identifiers (`font-face`) or that are reserved words (`new`), by mapping them to safe identifiers.
@@ -185,8 +186,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `htmlToVanCode` / `DOMToVan` converter, reactive props support, `...props` spread on root element.
 - Tests (Vitest), demo app, README, MIT license.
 
-[Unreleased]: https://github.com/thednp/vite-vanjs-svg/compare/0.2.0...HEAD
-[0.2.0]: https://github.com/thednp/vite-vanjs-svg/compare/0.1.0...0.2.0
+[Unreleased]: https://github.com/thednp/vite-vanjs-svg/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/thednp/vite-vanjs-svg/compare/0.1.0...0.2.1
 [0.1.0]: https://github.com/thednp/vite-vanjs-svg/compare/0.0.14...0.1.0
 [0.0.14]: https://github.com/thednp/vite-vanjs-svg/compare/0.0.13...0.0.14
 [0.0.13]: https://github.com/thednp/vite-vanjs-svg/compare/0.0.12...0.0.13
