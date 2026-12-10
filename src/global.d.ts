@@ -3,7 +3,7 @@ declare module "*.svg?van" {
 
   type PropValueOrDerived<T> = T | State<T>;
 
-  interface EventHandler<T, E extends Event> {
+  interface EventHandler<T, E extends Event = Event> {
     (
       e: E & {
         currentTarget: T;
@@ -14,7 +14,7 @@ declare module "*.svg?van" {
   interface BoundEventHandler<
     T,
     E extends Event,
-    EHandler extends EventHandler<T, unknown> = EventHandler<T, E>,
+    EHandler extends EventHandler<T, E> = EventHandler<T, E>,
   > {
     0: (data: unknown, ...e: Parameters<EHandler>) => void;
     1: unknown;
@@ -23,7 +23,7 @@ declare module "*.svg?van" {
   type EventHandlerUnion<
     T,
     E extends Event,
-    EHandler extends EventHandler<T, unknown> = EventHandler<T, E>,
+    EHandler extends EventHandler<T, E> = EventHandler<T, E>,
   > = EHandler | BoundEventHandler<T, E, EHandler>;
 
   interface DOMAttributes<T> {
@@ -33,8 +33,8 @@ declare module "*.svg?van" {
     oncompositionend?: EventHandlerUnion<T, CompositionEvent> | undefined;
     oncompositionstart?: EventHandlerUnion<T, CompositionEvent> | undefined;
     oncompositionupdate?: EventHandlerUnion<T, CompositionEvent> | undefined;
-    onfocusout?: FocusEventHandlerUnion<T, FocusEvent> | undefined;
-    onfocusin?: FocusEventHandlerUnion<T, FocusEvent> | undefined;
+    onfocusout?: EventHandlerUnion<T, FocusEvent> | undefined;
+    onfocusin?: EventHandlerUnion<T, FocusEvent> | undefined;
     onencrypted?: EventHandlerUnion<T, Event> | undefined;
     ondragexit?: EventHandlerUnion<T, DragEvent> | undefined;
   }
@@ -134,14 +134,7 @@ declare module "*.svg?van" {
      *
      * @deprecated In ARIA 1.1
      */
-    "aria-dropeffect"?:
-      | "none"
-      | "copy"
-      | "execute"
-      | "link"
-      | "move"
-      | "popup"
-      | undefined;
+    "aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined;
     /**
      * Identifies the element that provides an error message for the object.
      *
@@ -190,13 +183,7 @@ declare module "*.svg?van" {
      *
      * @see aria-errormessage.
      */
-    "aria-invalid"?:
-      | boolean
-      | "false"
-      | "true"
-      | "grammar"
-      | "spelling"
-      | undefined;
+    "aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined;
     /**
      * Indicates keyboard shortcuts that an author has implemented to activate or give focus to an
      * element.
@@ -408,9 +395,7 @@ declare module "*.svg?van" {
   }
 
   interface NewViewportSVGAttributes<T>
-    extends
-      CoreSVGAttributes<T>,
-      Pick<PresentationSVGAttributes, "overflow" | "clip"> {
+    extends CoreSVGAttributes<T>, Pick<PresentationSVGAttributes, "overflow" | "clip"> {
     viewBox?: string | undefined;
   }
 
@@ -418,23 +403,22 @@ declare module "*.svg?van" {
     transform?: string | undefined;
   }
 
-  interface ContainerElementSVGAttributes<T> extends
-    CoreSVGAttributes<T>,
-    Pick<
-      PresentationSVGAttributes,
-      | "clip-path"
-      | "mask"
-      | "cursor"
-      | "opacity"
-      | "filter"
-      | "enable-background"
-      | "color-interpolation"
-      | "color-rendering"
-    > {}
-  interface FilterPrimitiveElementSVGAttributes<T>
+  interface ContainerElementSVGAttributes<T>
     extends
       CoreSVGAttributes<T>,
-      Pick<PresentationSVGAttributes, "color-interpolation-filters"> {
+      Pick<
+        PresentationSVGAttributes,
+        | "clip-path"
+        | "mask"
+        | "cursor"
+        | "opacity"
+        | "filter"
+        | "enable-background"
+        | "color-interpolation"
+        | "color-rendering"
+      > {}
+  interface FilterPrimitiveElementSVGAttributes<T>
+    extends CoreSVGAttributes<T>, Pick<PresentationSVGAttributes, "color-interpolation-filters"> {
     x?: number | string | undefined;
     y?: number | string | undefined;
     width?: number | string | undefined;
@@ -477,25 +461,10 @@ declare module "*.svg?van" {
     "clip-path"?: string | undefined;
     "clip-rule"?: "nonzero" | "evenodd" | "inherit" | undefined;
     color?: string | undefined;
-    "color-interpolation"?:
-      | "auto"
-      | "sRGB"
-      | "linearRGB"
-      | "inherit"
-      | undefined;
-    "color-interpolation-filters"?:
-      | "auto"
-      | "sRGB"
-      | "linearRGB"
-      | "inherit"
-      | undefined;
+    "color-interpolation"?: "auto" | "sRGB" | "linearRGB" | "inherit" | undefined;
+    "color-interpolation-filters"?: "auto" | "sRGB" | "linearRGB" | "inherit" | undefined;
     "color-profile"?: string | undefined;
-    "color-rendering"?:
-      | "auto"
-      | "optimizeSpeed"
-      | "optimizeQuality"
-      | "inherit"
-      | undefined;
+    "color-rendering"?: "auto" | "optimizeSpeed" | "optimizeQuality" | "inherit" | undefined;
     cursor?: string | undefined;
     direction?: "ltr" | "rtl" | "inherit" | undefined;
     display?: string | undefined;
@@ -513,11 +482,11 @@ declare module "*.svg?van" {
       | undefined;
     "enable-background"?: string | undefined;
     fill?: string | undefined;
-    "fill-opacity"?: number | string | "inherit" | undefined;
+    "fill-opacity"?: number | "inherit" | undefined;
     "fill-rule"?: "nonzero" | "evenodd" | "inherit" | undefined;
     filter?: string | undefined;
     "flood-color"?: string | undefined;
-    "flood-opacity"?: number | string | "inherit" | undefined;
+    "flood-opacity"?: number | "inherit" | undefined;
     "font-family"?: string | undefined;
     "font-size"?: string | undefined;
     "font-size-adjust"?: number | string | undefined;
@@ -527,12 +496,7 @@ declare module "*.svg?van" {
     "font-weight"?: number | string | undefined;
     "glyph-orientation-horizontal"?: string | undefined;
     "glyph-orientation-vertical"?: string | undefined;
-    "image-rendering"?:
-      | "auto"
-      | "optimizeQuality"
-      | "optimizeSpeed"
-      | "inherit"
-      | undefined;
+    "image-rendering"?: "auto" | "optimizeQuality" | "optimizeSpeed" | "inherit" | undefined;
     kerning?: string | undefined;
     "letter-spacing"?: number | string | undefined;
     "lighting-color"?: string | undefined;
@@ -540,7 +504,7 @@ declare module "*.svg?van" {
     "marker-mid"?: string | undefined;
     "marker-start"?: string | undefined;
     mask?: string | undefined;
-    opacity?: number | string | "inherit" | undefined;
+    opacity?: number | "inherit" | undefined;
     overflow?: "visible" | "hidden" | "scroll" | "auto" | "inherit" | undefined;
     pathLength?: string | number | undefined;
     "pointer-events"?:
@@ -565,21 +529,14 @@ declare module "*.svg?van" {
       | "inherit"
       | undefined;
     "stop-color"?: string | undefined;
-    "stop-opacity"?: number | string | "inherit" | undefined;
+    "stop-opacity"?: number | "inherit" | undefined;
     stroke?: string | undefined;
     "stroke-dasharray"?: string | undefined;
     "stroke-dashoffset"?: number | string | undefined;
     "stroke-linecap"?: "butt" | "round" | "square" | "inherit" | undefined;
-    "stroke-linejoin"?:
-      | "arcs"
-      | "bevel"
-      | "miter"
-      | "miter-clip"
-      | "round"
-      | "inherit"
-      | undefined;
-    "stroke-miterlimit"?: number | string | "inherit" | undefined;
-    "stroke-opacity"?: number | string | "inherit" | undefined;
+    "stroke-linejoin"?: "arcs" | "bevel" | "miter" | "miter-clip" | "round" | "inherit" | undefined;
+    "stroke-miterlimit"?: number | "inherit" | undefined;
+    "stroke-opacity"?: number | "inherit" | undefined;
     "stroke-width"?: number | string | undefined;
     "text-anchor"?: "start" | "middle" | "end" | "inherit" | undefined;
     "text-decoration"?:
@@ -600,21 +557,7 @@ declare module "*.svg?van" {
     "unicode-bidi"?: string | undefined;
     visibility?: "visible" | "hidden" | "collapse" | "inherit" | undefined;
     "word-spacing"?: number | string | undefined;
-    "writing-mode"?:
-      | "lr-tb"
-      | "rl-tb"
-      | "tb-rl"
-      | "lr"
-      | "rl"
-      | "tb"
-      | "inherit"
-      | undefined;
-  }
-  interface NewViewportSVGAttributes<T>
-    extends
-      CoreSVGAttributes<T>,
-      Pick<PresentationSVGAttributes, "overflow" | "clip"> {
-    viewBox?: string | undefined;
+    "writing-mode"?: "lr-tb" | "rl-tb" | "tb-rl" | "lr" | "rl" | "tb" | "inherit" | undefined;
   }
   interface ZoomAndPanSVGAttributes {
     zoomAndPan?: "disable" | "magnify" | undefined;
@@ -649,8 +592,6 @@ declare module "*.svg?van" {
       | undefined;
   };
 
-  const SVGTag: (
-    props?: Partial<SVGProps>,
-  ) => ReturnType<TagFunc<SVGSVGElement>>;
+  const SVGTag: (props?: Partial<SVGProps>) => SVGSVGElement;
   export default SVGTag;
 }

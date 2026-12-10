@@ -1,25 +1,35 @@
 {
   "name": "vite-vanjs-svg",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vite plugin to transform SVGs into VanJS components",
-  "author": "thednp",
-  "license": "MIT",
-  "type": "module",
-  "sideEffects": false,
-  "homepage": "https://github.com/thednp/vite-vanjs-svg#readme",
   "keywords": [
-    "vite",
     "plugin",
     "svg",
-    "vanjs"
+    "vanjs",
+    "vite"
   ],
+  "homepage": "https://github.com/thednp/vite-vanjs-svg#readme",
+  "bugs": {
+    "url": "https://github.com/thednp/vite-vanjs-svg/issues"
+  },
+  "license": "MIT",
+  "author": "thednp",
   "repository": {
     "type": "git",
     "url": "https://github.com/thednp/vite-vanjs-svg"
   },
-  "bugs": {
-    "url": "https://github.com/thednp/vite-vanjs-svg/issues"
-  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "llms.txt",
+    "package.json",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
   "main": "src/index.mjs",
   "module": "src/index.mjs",
   "types": "src/types.d.ts",
@@ -29,39 +39,28 @@
       "types": "./src/types.d.ts"
     }
   },
-  "files": [
-    "src",
-    "package.json",
-    "README.md",
-    "CHANGELOG.md",
-    "AGENTS.md",
-    "llms.txt",
-    "LICENSE"
-  ],
   "scripts": {
-    "dev": "vite serve demo --config demo/vite.config.ts",
-    "test": "vitest --config vitest.config.ts",
-    "test-ui": "vitest --config vitest.config.ts --ui=true",
-    "prepublishOnly": "pnpm update --latest && pnpm lint && pnpm format",
-    "format": "deno fmt src/*.mjs src/*.ts demo/*.ts",
-    "lint": "pnpm lint:ts",
-    "lint:ts": "deno lint src/index.mjs",
-    "fix:ts": "deno lint src/index.mjs --fix",
-    "check:ts": "tsc -noEmit"
+    "dev": "vp dev demo --config demo/vite.config.ts",
+    "test": "vp test",
+    "prepublishOnly": "vp check && vp test --run",
+    "prepare": "vp config"
   },
   "dependencies": {
-    "@rollup/pluginutils": "^5.4.0",
-    "@thednp/domparser": "^0.2.0",
-    "vanjs-core": "^1.6.1"
+    "@thednp/domparser": "^0.3.2"
   },
   "devDependencies": {
-    "@types/node": "^25.9.7",
-    "@vitest/browser": "^5.0.1",
-    "@vitest/coverage-istanbul": "^5.0.1",
-    "@vitest/ui": "^5.0.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-istanbul": "catalog:",
     "typescript": "^7.0.2",
-    "vite": "^8.3.0",
-    "vitest": "^5.0.1"
+    "vanjs-core": "^1.6.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   },
-  "packageManager": "pnpm@10.33.0"
+  "peerDependencies": {
+    "vanjs-core": "^1.6.0",
+    "vite": "^8.0.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
 }

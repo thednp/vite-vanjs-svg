@@ -1,5 +1,5 @@
 {
-   // https://janessagarrow.com/blog/typescript-and-esbuild/
+  // https://janessagarrow.com/blog/typescript-and-esbuild/
   "compilerOptions": {
     "lib": ["DOM", "ESNext", "DOM.Iterable"],
     "module": "ESNext",
@@ -22,12 +22,8 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "checkJs": true,
+    "checkJs": true
   },
-  "include": [
-    "tests/index.test.ts",
-    "./src/types.d.ts",
-    "./demo"
-  ],
-  "exclude": ["node_modules", "experiments", "coverage"],
+  "include": ["tests/index.test.ts", "tests/svgParser.test.ts", "./src/types.d.ts", "./demo"],
+  "exclude": ["node_modules", "experiments", "coverage"]
 }

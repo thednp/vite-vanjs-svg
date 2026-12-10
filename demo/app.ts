@@ -7,9 +7,7 @@ export const App = () => {
   const width = van.state(128);
 
   return div(
-    h1(
-      "Hello VanJS!",
-    ),
+    h1("Hello VanJS!"),
     div(
       {
         class: "card",
@@ -25,7 +23,7 @@ export const App = () => {
           value: width,
           type: "number",
           style: "margin: 0 1rem",
-          onChange: (e) => width.val = Number(e.target.value),
+          onchange: (e) => (width.val = Number(e.target.value)),
         }),
       ),
       VanJSIcon({
@@ -35,7 +33,6 @@ export const App = () => {
         height: "100%",
         fill: "currentColor",
       }),
-      // VanJSIcon(),
     ),
   );
 };

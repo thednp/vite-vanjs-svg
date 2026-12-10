@@ -1,13 +1,15 @@
 # vite-vanjs-svg
 
-> Vite plugin that transforms `*.svg?van` imports into VanJS components using `@thednp/domparser`.
+> Vite plugin that transforms `*.svg?van` imports into VanJS components using the fast `@thednp/domparser` parser (through the adapter in `src/svgParser.mjs`).
 
 ## Details
 
 - Package: `vite-vanjs-svg` (ESM-only, `sideEffects: false`). Entry: `src/index.mjs`. Types: `src/types.d.ts`, `src/global.d.ts`.
-- Requires: `vite` >= 7, `vanjs-core` ^1.6.1, `@thednp/domparser` ^0.2.0, `@rollup/pluginutils`.
-- Generated component signature: `export default ({ children, ...rest } = {}) => {...}`. Uses `van.tags("http://www.w3.org/2000/svg")`, spreads root `...props`, strips falsy caller props via `Object.fromEntries`. Works with no args: `Icon()`.
-- Notes: SVG markup attributes are defaults, caller props override. `style` supports string values only. Resolves files from `viteConfig.publicDir` (e.g. `/public`). Default filter: `["**/*.svg?van"]`.
+- Requires (peer dependencies): `vite` ^8.0.0, `vanjs-core` ^1.6.0. Runtime dependency: `@thednp/domparser` ^0.3.2 — `src/svgParser.mjs` is a thin adapter over its `Parser({ decodeEntities: true })`.
+- Generated component signature: `export default ({ children, ...rest } = {}) => {...}`. Uses `van.tags("http://www.w3.org/2000/svg")`, merges root defaults and caller props into a single `props` object, drops only `null`/`undefined` caller props (and `__proto__`, which would change the props prototype and make vanjs-core drop the whole object). Works with no args: `Icon()`.
+- Performance: `van.tags` bindings are hoisted to module scope (proxy built once, not per render); root defaults + caller props share one object instead of two; the domparser 0.3.x parser line is ~4x faster than 0.2.x and makes the whole transform ~2x faster.
+- Notes: SVG markup attributes are defaults, caller props override. `style` supports string values only. VanJS event props are lowercase (`onchange`, not `onChange`). Resolves files from `viteConfig.publicDir` (e.g. `/public`) only when they cannot be read from disk. Default filter: `["**/*.svg?van"]`.
+- Parsing: XML entities are decoded in attribute values and text; comments, doctypes and processing instructions are ignored (the first element is the component root); CDATA is literal text; `script`/`style` content is raw text; the markup is not sanitized, only transform SVG files you trust. Known upstream limitation: SVG shape elements are treated as self-closing, so children of a shape element (e.g. `<title>` inside `<path>`) become siblings.
 
 ## Install
 
@@ -37,11 +39,8 @@ export default defineConfig({
 ## Options (`VitePluginSvgVanOptions`)
 
 - `oxcOptions?: OxcOptions` — extra options for `transformWithOxc` (Vite 8+).
-- `esbuildOptions?: EsbuildTransformOptions` — deprecated, only for Vite 7 and lower (`transformWithEsbuild`).
 - `include?: FilterPattern` — default `["**/*.svg?van"]`.
 - `exclude?: FilterPattern` — default `undefined`.
-
-Vite version is detected in `buildStart` via `this.meta.viteVersion`: >= 8 uses OXC (`lang: "jsx"`), else esbuild (`loader: "jsx"`). If you change `include`, declare matching `*.svg?...` modules.
 
 ## Use
 
@@ -56,7 +55,9 @@ Icon() // no-args supported
 
 - `VitePluginSvgVan(config?: VitePluginSvgVanOptions) => Plugin` — default export from `vite-vanjs-svg` / `src/index.mjs`.
 - `htmlToVanCode(input?: string) => VanJSCode` — `{ code, tags, components, attributes }`. Empty input returns `{ code: "", tags: [], components: [], attributes: {} }`; non-string throws `TypeError("input must be a string")`.
-- `DOMToVan(input, depth?) => string`, `quoteText(key) => string` — converter internals in `src/htmlToVanCode.mjs`.
+- `htmlToVanModule(input?: string) => VanJSModule` — same plus `rootProps` (serialized root attributes) and `tagBindings` (destructuring pattern); the root element is emitted with the `props` identifier.
+- `DOMToVan(input, depth?, rootProps?) => string`, `htmlToDOM(input?) => ParseResult`, `quoteText(key) => string`, `safeIdentifier(name) => string`, `tagBindings(names) => string` — converter helpers in `src/htmlToVanCode.mjs`. `safeIdentifier()` also avoids the names of the locals of the generated component (`children`, `props`).
+- `parseSvg(html: string) => ParseResult` — the `@thednp/domparser` adapter in `src/svgParser.mjs` (entity decoding on, CDATA recovered, processing instructions flattened).
 - `*.svg?van` module — default export `(props?: Partial<SVGProps>) => ReturnType<TagFunc<SVGSVGElement>>` with full `SvgSVGAttributes`, ARIA, and VanJS `State<T>` prop values.
 
 ## Links
@@ -65,4 +66,3 @@ Icon() // no-args supported
 - README: https://github.com/thednp/vite-vanjs-svg#readme
 - Changelog: https://github.com/thednp/vite-vanjs-svg/blob/master/CHANGELOG.md
 - VanJS: https://vanjs.org
-- DOMParser: https://github.com/thednp/domparser

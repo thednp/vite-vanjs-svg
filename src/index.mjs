@@ -1,61 +1,92 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createFilter } from "@rollup/pluginutils";
-import { htmlToVanCode } from "./htmlToVanCode.mjs";
-import process from "node:process";
+import { createFilter, transformWithOxc } from "vite";
+import { htmlToVanModule } from "./htmlToVanCode.mjs";
 
-const cwd = process.cwd();
+// The converter helpers declared in `src/types.d.ts` are part of the public
+// API of the package root, re-export them so the types match the runtime.
+export {
+  DOMToVan,
+  htmlToDOM,
+  htmlToVanCode,
+  htmlToVanModule,
+  quoteText,
+  safeIdentifier,
+  tagBindings,
+} from "./htmlToVanCode.mjs";
+export { parseSvg } from "./svgParser.mjs";
 
-/** @typedef {import("vanjs-core").PropsWithKnownKeys<SVGSVGElement>} PropsWithKnownKeys */
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 /** @typedef {import("vite").ResolvedConfig} ResolvedConfig */
 /** @typedef {typeof import("./types").VitePluginVanSVG} VitePluginVanSVG */
-/** @typedef {import("vite").BuildAppHook} BuildAppHook */
-/** @typedef {ThisParameterType<BuildAppHook>} PluginContext */
 
 /**
- * Compiles SVGs to VanJS component code
+ * Compiles SVGs to VanJS component code.
+ *
+ * The generated module is optimized for runtime performance:
+ * - the `van.tags` bindings are hoisted to module scope, so the tags proxy
+ *   and its bound tag functions are created once instead of on every render;
+ * - the root element defaults and the caller props are merged into a single
+ *   object, so a render allocates one props object instead of two.
+ *
  * @param {string} svgCode
  * @returns {string} the compiled code
  */
 function transformSvgToVanJS(svgCode) {
-  // Convert the SVG string directly to VanJS code using htmlToVanCode
-  const vanCode = htmlToVanCode(svgCode);
+  // Convert the SVG string directly to VanJS code
+  const vanCode = htmlToVanModule(svgCode);
 
-  // Wrap the converted code in a component
+  // Wrap the converted code in a component.
   const componentCode = `
 import van from 'vanjs-core';
 
+const { ${vanCode.tagBindings} } = van.tags("${SVG_NS}");
+
 export default ({ children, ...rest } = {}) => {
-	const { ${vanCode.tags.join(", ")} } = van.tags("http://www.w3.org/2000/svg");
-  const props = Object.fromEntries(Object.entries(rest).filter(([_, val]) => val));
-	return ${vanCode.code}
+  const props = ${vanCode.rootProps};
+  for (const k of Object.keys(rest)) if (rest[k] != null && k !== "__proto__") props[k] = rest[k];
+  return ${vanCode.code}
 }
 `.trim();
 
   return componentCode;
 }
 
+/**
+ * Reads an SVG file.
+ *
+ * Vite resolves root absolute ids (e.g. `/logo.svg?van`) against the
+ * public directory, but every other id is a plain file system path, even
+ * when it points outside of the current working directory. The public
+ * directory is therefore only used as a fallback for ids that cannot be
+ * read from disk.
+ *
+ * @param {string} file
+ * @param {string | undefined} publicDir
+ * @returns {Promise<string>}
+ */
+async function readSvg(file, publicDir) {
+  try {
+    return await fs.promises.readFile(file, "utf8");
+  } catch (error) {
+    if (!publicDir || !file.startsWith("/")) throw error;
+    return await fs.promises.readFile(path.resolve(publicDir, file.slice(1)), "utf8");
+  }
+}
+
 /** @type {VitePluginVanSVG} */
 export default function vitePluginSvgVan(options = {}) {
-  const {
-    esbuildOptions,
-    oxcOptions,
-    include = ["**/*.svg?van"],
-    exclude,
-  } = options;
+  const { oxcOptions, include = ["**/*.svg?van"], exclude } = options;
   const filter = createFilter(include, exclude);
   const postfixRE = /[?#].*$/s;
   /** @type {Partial<ResolvedConfig>} */
   let config;
-  let isOxc = true;
 
   return {
     name: "vanjs-svg",
     enforce: "pre",
-    buildStart() {
-      const { viteVersion } = this.meta;
-      isOxc = Number(viteVersion[0]) >= 8;
-    },
+
     // istanbul ignore next - impossible to test outside of vite runtime
     configResolved(cfg) {
       config = cfg;
@@ -63,43 +94,21 @@ export default function vitePluginSvgVan(options = {}) {
     async load(id) {
       if (filter(id)) {
         const file = id.replace(postfixRE, "");
-        // Resolve the file path
-        /* istanbul ignore next @preserve - we cannot test this outside the vite runtime */
-        const filePath =
-          !file.startsWith(cwd) && file.startsWith("/") && config?.publicDir
-            ? path.resolve(config.publicDir, file.slice(1))
-            : file;
 
         // Read the SVG file
-        const svgCode = await fs.promises.readFile(filePath, "utf8");
+        const svgCode = await readSvg(file, config?.publicDir);
 
         // Transform SVG to VanJS component
         const componentCode = transformSvgToVanJS(svgCode);
 
-        const vite = await import("vite");
-
-        const transformer = isOxc ? "transformWithOxc" : "transformWithEsbuild";
-        const langProp = isOxc ? "lang" : "loader";
-        const options = (isOxc ? oxcOptions : esbuildOptions) || {};
-        // const mapProp = isOxc ? "source_map" : "sourcemap";
-
-        // Transform the component code using esbuild/oxc
-        const result = await vite[transformer](componentCode, id, {
-          [langProp]: "jsx",
+        // Transform the component code using oxc
+        const { code, map } = await transformWithOxc(componentCode, id, {
+          lang: "js",
           sourcemap: true,
-          ...options,
+          ...oxcOptions,
         });
 
-        return {
-          code: result.code,
-          map: result.map
-            ? (
-              typeof result.map === "string"
-                ? JSON.parse(result.map)
-                : result.map
-            )
-            : /* istanbul ignore next @preserve */ null,
-        };
+        return { code, map };
       }
       return null;
     },
