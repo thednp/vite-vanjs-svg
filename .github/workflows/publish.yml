@@ -24,9 +24,6 @@ jobs:
           cache: true
           run-install: '{"args":["--frozen-lockfile"]}'
 
-      - name: Build
-        run: vp pack
-
       - name: Check
         run: vp check && vp test --run
 
